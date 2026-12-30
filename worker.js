@@ -3,7 +3,7 @@
 const ROUTES = {
   // === Claude Opus 5.6 ===
   "ashline": "https://www.woodxbt.xyz/volcano?ref=playdrop",
-  "ashline-x": "https://tiktok.com", // replace with full X link if you want
+  "ashline-x": "https://tiktok.com/", 
 
   "northgate-x": "https://x.com/Leo_Elory/status/213729...",
   "elory": "https://elory.ai/",
