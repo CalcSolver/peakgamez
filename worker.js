@@ -1,13 +1,12 @@
-// worker.js — peakgamez Reverse Proxy (Fixed)
-// Make sure you replace any "..." URLs with the full URL from YouTube.
+// worker.js — peakgamez Reverse Proxy (Updated with full game URLs)
 
 const ROUTES = {
   // === Claude Opus 5.6 ===
-  "ashline": "https://www.playdrop.ai/@woodxbt/ashline",
-  "ashline-x": "https://x.com/woodxbt/status/21372257...",
+  "ashline": "https://www.woodxbt.xyz/volcano?ref=playdrop",
+  "ashline-x": "https://x.com/woodxbt/status/21372257...", // replace with full X link if you want
 
   "northgate-x": "https://x.com/Leo_Elory/status/213729...",
-  "elory": "https://elory.ai",
+  "elory": "https://elory.ai/",
 
   "harrow": "https://opengame.io/g/z7fcke5zr5",
   "harrow-x": "https://x.com/TokenGremlin/status/213...",
@@ -15,10 +14,10 @@ const ROUTES = {
   "vancouver": "https://danluu.com/game/vancouver/",
   "vancouver-x": "https://x.com/danluu/status/213525197...",
 
-  "ruhrside": "https://ruhrside.com",
+  "ruhrside": "https://ruhrside.com/",
   "ruhrside-x": "https://x.com/felixrieseberg/status/2...",
 
-  "second-reef": "https://secondreef.surf",
+  "second-reef": "https://secondreef.surf/",
   "second-reef-x": "https://x.com/sobedominik/status/2135...",
   "second-reef-mp-x": "https://x.com/sobedominik/status/2137...",
 
@@ -26,19 +25,19 @@ const ROUTES = {
   "slipstream": "https://slipstream-5i3.pages.dev/",
   "slipstream-x": "https://x.com/adonis_singh/status/213...",
 
-  "breakline": "https://breakline-speedball.openai.ch...",
+  "breakline": "https://breakline-speedball.openai.chatgpt.site/",
   "breakline-x": "https://x.com/jankrom123/status/21366...",
 
-  "ligne-morte": "https://ligne-morte-arcade.openai.cha...",
+  "ligne-morte": "https://ligne-morte-arcade.openai.chatgpt.site/",
   "ligne-morte-x": "https://x.com/Dimillian/status/213635...",
 
-  "fuji-drift": "https://fuji-drift.diffusion-0070.cha...",
+  "fuji-drift": "https://fuji-drift.diffusion-0070.chatgpt.site/",
   "fuji-drift-x": "https://x.com/konstipaulus/status/213...",
 
-  "ravine": "https://ravine.diffusion-0070.chatgpt...",
+  "ravine": "https://ravine.diffusion-0070.chatgpt...", // replace with full Ravine link
   "ravine-x": "https://x.com/konstipaulus/status/213...",
 
-  "nocturne": "https://patch.gg",
+  "nocturne": "https://patch.gg/",
   "nocturne-x": "https://x.com/BlendiByl/status/213381...",
 
   "no-air": "https://max7.dev/no-air/",
@@ -49,7 +48,7 @@ const ROUTES = {
   "auranthe-x": "https://x.com/saturadev/status/213755...",
 
   // === Same Prompt, Both Models ===
-  "escape-v": "https://escape-v.com",
+  "escape-v": "https://escape-v.com/",
   "0xvarian-x": "https://x.com/0xVarian/status/2135551...",
 
   // === Bonus ===
@@ -101,7 +100,9 @@ export default {
     if (extraPath) {
       baseTarget.pathname = baseTarget.pathname.replace(/\/$/, "") + "/" + extraPath;
     }
-    baseTarget.search = url.search;
+    if (url.search) {
+      baseTarget.search = url.search;
+    }
 
     const proxyHeaders = new Headers();
     proxyHeaders.set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
@@ -120,11 +121,14 @@ export default {
       newHeaders.delete("Content-Security-Policy");
       newHeaders.set("Access-Control-Allow-Origin", "*");
 
-      // For HTML pages, inject a <base> tag so images, JS, and CSS still load from the original host
+      // Inject <base> tag so CSS/JS/images still load from the original host
       const contentType = response.headers.get("Content-Type") || "";
       if (contentType.includes("text/html")) {
         let html = await response.text();
-        const baseTag = `<base href="${baseTarget.origin}${baseTarget.pathname.endsWith("/") ? baseTarget.pathname : baseTarget.pathname + "/"}">`;
+        const basePath = baseTarget.pathname.endsWith("/")
+          ? baseTarget.pathname
+          : baseTarget.pathname + "/";
+        const baseTag = `<base href="${baseTarget.origin}${basePath}">`;
         html = html.replace(/<head[^>]*>/i, (match) => `${match}\n${baseTag}`);
         return new Response(html, {
           status: response.status,
