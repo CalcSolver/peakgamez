@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>peakgamez — Best AI Browser Games</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141822;
+      --surface-hover: #1b2130;
+      --border: #252c3e;
+      --text: #f3f6fc;
+      --muted: #9aa4bc;
+      --accent: #38bdf8;
+      --opus: #f97316;
+      --astra: #22c55e;
+      --both: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--muted);
+      margin-top: 0.5rem;
+      font-size: 1.05rem;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      width: fit-content;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .badge.opus { background: rgba(249, 115, 22, 0.15); color: var(--opus); }
+    .badge.astra { background: rgba(34, 197, 94, 0.15); color: var(--astra); }
+    .badge.both { background: rgba(168, 85, 247, 0.15); color: var(--both); }
+    .badge.bonus { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+
+    .card h2 { font-size: 1.25rem; }
+    .creator { color: var(--muted); font-size: 0.9rem; }
+    .note { color: var(--muted); font-size: 0.82rem; font-style: italic; }
+
+    .links {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-top: 0.5rem;
+    }
+
+    .btn-play {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--accent);
+      color: #081018;
+      font-weight: 700;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-play:hover { opacity: 0.9; }
+
+    .btn-x {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-x:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>peakgamez</h1>
+      <p>Top browser games built with Claude Opus 5.6 &amp; GPT 6.3 Astra — all proxied in one place.</p>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="opus">Claude Opus 5.6</button>
+        <button class="filter-btn" data-filter="astra">GPT 6.3 Astra</button>
+        <button class="filter-btn" data-filter="both">Both Models</button>
+        <button class="filter-btn" data-filter="bonus">Bonus</button>
+      </div>
+    </header>
+
+    <main class="grid" id="games-grid"></main>
+
+    <footer>
+      peakgamez.vercel.app &bull; Games &amp; posts proxied via Cloudflare Workers. Some games require a strong GPU.
+    </footer>
+  </div>
+
+  <script>
+    // Replace this with your deployed Cloudflare Worker URL (no trailing slash)
+    const PROXY_BASE = "https://peakgamez-proxy.YOUR-SUBDOMAIN.workers.dev";
+
+    const games = [
+      // Claude Opus 5.6
+      {
+        title: "ASHLINE",
+        creator: "wood",
+        model: "opus",
+        modelLabel: "Claude Opus 5.6",
+        gameSlug: "ashline",
+        xLinks: [{ label: "View X Post", slug: "ashline-x" }],
+      },
+      {
+        title: "Northgate Athletic Soccer",
+        creator: "Leo",
+        model: "opus",
+        modelLabel: "Claude Opus 5.6",
+        note: "Demo, not playable yet. Waitlist linked below.",
+        gameSlug: "elory",
+        gameLabel: "Elory Waitlist",
+        xLinks: [{ label: "View X Post", slug: "northgate-x" }],
+      },
+      {
+        title: "HARROW",
+        creator: "Token Gremlin",
+        model: "opus",
+        modelLabel: "Claude Opus 5.6",
+        gameSlug: "harrow",
+        xLinks: [{ label: "View X Post", slug: "harrow-x" }],
+      },
+      {
+        title: "Off the Page: Skate Through Vancouver",
+        creator: "Dan Luu",
+        model: "opus",
+        modelLabel: "Claude Opus 5.6",
+        note: "City data: City of Vancouver, © OpenStreetMap contributors",
+        gameSlug: "vancouver",
+        xLinks: [{ label: "View X Post", slug: "vancouver-x" }],
+      },
+      {
+        title: "Ruhrside",
+        creator: "Felix Rieseberg",
+        model: "opus",
+        modelLabel: "Claude Opus 5.6",
+        note: "Map data: Geobasis NRW, © OpenStreetMap, Microsoft Rocketbox",
+        gameSlug: "ruhrside",
+        xLinks: [{ label: "View X Post", slug: "ruhrside-x" }],
+      },
+      {
+        title: "Second Reef",
+        creator: "Dominik Sobe",
+        model: "opus",
+        modelLabel: "Claude Opus 5.6",
+        gameSlug: "second-reef",
+        xLinks: [
+          { label: "View X Post", slug: "second-reef-x" },
+          { label: "Multiplayer X Post", slug: "second-reef-mp-x" },
+        ],
+      },
+
+      // GPT 6.3 Astra
+      {
+        title: "Slipstream",
+        creator: "Adi",
+        model: "astra",
+        modelLabel: "GPT 6.3 Astra",
+        gameSlug: "slipstream",
+        xLinks: [{ label: "View X Post", slug: "slipstream-x" }],
+      },
+      {
+        title: "Breakline",
+        creator: "Justin Ankrom",
+        model: "astra",
+        modelLabel: "GPT 6.3 Astra",
+        gameSlug: "breakline",
+        xLinks: [{ label: "View X Post", slug: "breakline-x" }],
+      },
+      {
+        title: "Ligne Morte",
+        creator: "Thomas Ricouard",
+        model: "astra",
+        modelLabel: "GPT 6.3 Astra",
+        gameSlug: "ligne-morte",
+        xLinks: [{ label: "View X Post", slug: "ligne-morte-x" }],
+      },
+      {
+        title: "Fuji Drift",
+        creator: "Konstantin Paulus",
+        model: "astra",
+        modelLabel: "GPT 6.3 Astra",
+        gameSlug: "fuji-drift",
+        xLinks: [{ label: "View X Post", slug: "fuji-drift-x" }],
+      },
+      {
+        title: "Ravine (the waterfall)",
+        creator: "Konstantin Paulus",
+        model: "astra",
+        modelLabel: "GPT 6.3 Astra",
+        note: "3D scene, not a game",
+        gameSlug: "ravine",
+        xLinks: [{ label: "View X Post", slug: "ravine-x" }],
+      },
+      {
+        title: "Nocturne",
+        creator: "Blendi (Patch)",
+        model: "astra",
+        modelLabel: "GPT 6.3 Astra",
+        gameSlug: "nocturne",
+        xLinks: [{ label: "View X Post", slug: "nocturne-x" }],
+      },
+      {
+        title: "NO AIR: Hadley Rille",
+        creator: "Atakan Karsli",
+        model: "astra",
+        modelLabel: "GPT 6.3 Astra",
+        gameSlug: "no-air",
+        xLinks: [{ label: "View X Post", slug: "no-air-x" }],
+      },
+
+      // Made with both / Same prompt
+      {
+        title: "Auranthe",
+        creator: "Satura Developer",
+        model: "both",
+        modelLabel: "Both Models",
+        note: "Tech demo, not a finished game",
+        gameSlug: "auranthe",
+        xLinks: [{ label: "View X Post", slug: "auranthe-x" }],
+      },
+      {
+        title: "Escape-V",
+        creator: "Chuck Jonas",
+        model: "both",
+        modelLabel: "Same Prompt, Both Models",
+        note: "Scores read Dec 29, 2026",
+        gameSlug: "escape-v",
+        xLinks: [{ label: "0xVarian Supercar X Post", slug: "0xvarian-x" }],
+      },
+
+      // Bonus
+      {
+        title: "World Night Ride",
+        creator: "Five cities by motorcycle",
+        model: "bonus",
+        modelLabel: "Also Shown",
+        gameSlug: "world-night-ride",
+        xLinks: [],
+      },
+    ];
+
+    const grid = document.getElementById("games-grid");
+
+    function render(filter = "all") {
+      const filtered = filter === "all" ? games : games.filter((g) => g.model === filter);
+      grid.innerHTML = filtered
+        .map((g) => {
+          const gameUrl = `${PROXY_BASE}/${g.gameSlug}`;
+          const xHtml = g.xLinks
+            .map(
+              (x) =>
+                `<a class="btn-x" href="${PROXY_BASE}/${x.slug}" target="_blank" rel="noopener noreferrer">${x.label}</a>`
+            )
+            .join("");
+
+          return `
+            <article class="card">
+              <span class="badge ${g.model}">${g.modelLabel}</span>
+              <h2>${g.title}</h2>
+              <p class="creator">by ${g.creator}</p>
+              ${g.note ? `<p class="note">${g.note}</p>` : ""}
+              <div class="links">
+                <a class="btn-play" href="${gameUrl}" target="_blank" rel="noopener noreferrer">${g.gameLabel || "Play Game"}</a>
+                ${xHtml}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        render(btn.dataset.filter);
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
