@@ -1,5 +1,5 @@
-// worker.js — peakgamez Reverse Proxy
-// Replace any URLs ending with "..." with the full URL copied from the YouTube description.
+// worker.js — peakgamez Reverse Proxy (Fixed)
+// Make sure you replace any "..." URLs with the full URL from YouTube.
 
 const ROUTES = {
   // === Claude Opus 5.6 ===
@@ -60,7 +60,6 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
 
-    // Handle CORS preflight
     if (request.method === "OPTIONS") {
       return new Response(null, {
         headers: {
@@ -71,40 +70,48 @@ export default {
       });
     }
 
-    // Expect path format: /<slug> or /<slug>/extra/path
     const parts = url.pathname.split("/").filter(Boolean);
     const slug = parts[0];
 
-    if (!slug || !ROUTES[slug]) {
+    // Health check at root URL
+    if (!slug) {
       return new Response(
-        JSON.stringify({
-          site: "peakgamez",
-          error: "Route not found",
-          available_routes: Object.keys(ROUTES),
-        }),
-        {
-          status: 404,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
-        }
+        JSON.stringify({ status: "online", proxy: "peakgamez", routes: Object.keys(ROUTES) }, null, 2),
+        { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" } }
       );
     }
 
-    const baseTarget = new URL(ROUTES[slug]);
+    if (!ROUTES[slug]) {
+      return new Response(`Unknown game slug: "${slug}". Check your ROUTES map.`, {
+        status: 404,
+        headers: { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" },
+      });
+    }
+
+    const rawTarget = ROUTES[slug];
+    if (rawTarget.includes("...")) {
+      return new Response(`Truncated URL detected for "${slug}". Paste the full URL into worker.js.`, {
+        status: 400,
+        headers: { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" },
+      });
+    }
+
+    const baseTarget = new URL(rawTarget);
     const extraPath = parts.slice(1).join("/");
     if (extraPath) {
       baseTarget.pathname = baseTarget.pathname.replace(/\/$/, "") + "/" + extraPath;
     }
     baseTarget.search = url.search;
 
-    const proxyHeaders = new Headers(request.headers);
-    proxyHeaders.set("Host", baseTarget.host);
-    proxyHeaders.set("Referer", baseTarget.origin);
+    const proxyHeaders = new Headers();
+    proxyHeaders.set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
+    proxyHeaders.set("Accept", request.headers.get("Accept") || "*/*");
+    proxyHeaders.set("Accept-Language", "en-US,en;q=0.9");
 
     try {
       const response = await fetch(baseTarget.toString(), {
         method: request.method,
         headers: proxyHeaders,
-        body: request.method !== "GET" && request.method !== "HEAD" ? request.body : undefined,
         redirect: "follow",
       });
 
@@ -112,6 +119,19 @@ export default {
       newHeaders.delete("X-Frame-Options");
       newHeaders.delete("Content-Security-Policy");
       newHeaders.set("Access-Control-Allow-Origin", "*");
+
+      // For HTML pages, inject a <base> tag so images, JS, and CSS still load from the original host
+      const contentType = response.headers.get("Content-Type") || "";
+      if (contentType.includes("text/html")) {
+        let html = await response.text();
+        const baseTag = `<base href="${baseTarget.origin}${baseTarget.pathname.endsWith("/") ? baseTarget.pathname : baseTarget.pathname + "/"}">`;
+        html = html.replace(/<head[^>]*>/i, (match) => `${match}\n${baseTag}`);
+        return new Response(html, {
+          status: response.status,
+          statusText: response.statusText,
+          headers: newHeaders,
+        });
+      }
 
       return new Response(response.body, {
         status: response.status,
@@ -121,7 +141,7 @@ export default {
     } catch (err) {
       return new Response(`Proxy error for ${slug}: ${err.message}`, {
         status: 502,
-        headers: { "Access-Control-Allow-Origin": "*" },
+        headers: { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" },
       });
     }
   },
